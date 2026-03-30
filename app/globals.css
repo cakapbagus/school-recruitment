@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --color-orange-primary: #EF7E30;
+  --color-orange-light: #FF9D2D;
+  --color-orange-dark: #D96A1E;
+  --color-blue-primary: #1F58D2;
+  --color-blue-light: #2F6CD1;
+  --color-blue-dark: #163FA0;
+  --color-blue-deeper: #0F2D78;
+
+  --font-sans: var(--font-rethink), 'Segoe UI', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #1a1a2e;
+  font-family: var(--font-rethink), 'Segoe UI', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gradient-orange {
+  background: linear-gradient(135deg, #EF7E30, #FF9D2D);
+}
+
+.gradient-blue {
+  background: linear-gradient(135deg, #163FA0, #1F58D2);
+}
+
+.gradient-hero {
+  background: linear-gradient(135deg, #0F2D78 0%, #1F58D2 50%, #2F6CD1 100%);
+}
+
+.gradient-text-orange {
+  background: linear-gradient(135deg, #EF7E30, #FF9D2D);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-blue {
+  background: linear-gradient(135deg, #1F58D2, #2F6CD1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.card-shadow {
+  box-shadow: 0 4px 24px rgba(31, 88, 210, 0.08);
+}
+
+.card-shadow-hover {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.card-shadow-hover:hover {
+  box-shadow: 0 12px 40px rgba(31, 88, 210, 0.16);
+  transform: translateY(-4px);
+}
+
+.btn-orange {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #EF7E30, #FF9D2D);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  transition: opacity 0.2s, transform 0.2s;
+  text-decoration: none;
+}
+
+.btn-orange:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-orange:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1F58D2, #2F6CD1);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  transition: opacity 0.2s, transform 0.2s;
+  text-decoration: none;
+}
+
+.btn-blue:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: var(--font-rethink), 'Segoe UI', Arial, sans-serif;
+  color: #1a1a2e;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.input-field:focus {
+  border-color: #1F58D2;
+  box-shadow: 0 0 0 3px rgba(31, 88, 210, 0.1);
+}
+
+.input-field::placeholder {
+  color: #9ca3af;
+}
+
+/* Responsive navbar visibility */
+.nav-desktop { display: flex !important; }
+.nav-mobile  { display: none !important; }
+
+@media (max-width: 767px) {
+  .nav-desktop { display: none !important; }
+  .nav-mobile  { display: flex !important; }
+}
+
+@layer components {
+  .nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151 !important;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .nav-link:hover {
+    background: #f3f4f6;
+    color: #1F58D2 !important;
+  }
+}
+
+.footer-admin-link {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-admin-link:hover {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.section-tag {
+  display: inline-block;
+  background: rgba(239, 126, 48, 0.1);
+  color: #EF7E30;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
