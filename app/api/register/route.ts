@@ -6,12 +6,19 @@ export async function POST(req: NextRequest) {
     await initDB();
 
     const body = await req.json();
-    const { name, email, phone, position, motivation, portfolio_url, cv_url, social_links } = body;
+    const { name, email, phone, positions, motivation, portfolio_url, cv_url, social_links } = body;
     const socialLinksJson = JSON.stringify(social_links ?? {});
 
-    if (!name || !email || !position) {
+    if (!name || !email) {
       return NextResponse.json(
-        { error: "Nama, email, dan posisi wajib diisi." },
+        { error: "Nama dan email wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    if (!Array.isArray(positions) || positions.length === 0) {
+      return NextResponse.json(
+        { error: "Pilih minimal satu posisi yang dilamar." },
         { status: 400 }
       );
     }
@@ -30,23 +37,15 @@ export async function POST(req: NextRequest) {
     `;
 
     if (existing.length > 0) {
-      // Update existing applicant
-      await sql`
-        UPDATE applicants
-        SET name = ${name}, phone = ${phone ?? null},
-            position = ${position}, motivation = ${motivation ?? null},
-            portfolio_url = ${portfolio_url ?? null}, cv_url = ${cv_url ?? null},
-            social_links = ${socialLinksJson}
-        WHERE email = ${email}
-      `;
-      return NextResponse.json({
-        message: "Data pendaftaran telah diperbarui.",
-      });
+      return NextResponse.json(
+        { error: "Email ini sudah pernah mendaftar. Setiap pelamar hanya dapat mendaftar satu kali." },
+        { status: 409 }
+      );
     }
 
     await sql`
-      INSERT INTO applicants (name, email, phone, position, motivation, portfolio_url, cv_url, social_links)
-      VALUES (${name}, ${email}, ${phone ?? null}, ${position}, ${motivation ?? null}, ${portfolio_url ?? null}, ${cv_url ?? null}, ${socialLinksJson})
+      INSERT INTO applicants (name, email, phone, positions, motivation, portfolio_url, cv_url, social_links)
+      VALUES (${name}, ${email}, ${phone ?? null}, ${positions}, ${motivation ?? null}, ${portfolio_url ?? null}, ${cv_url ?? null}, ${socialLinksJson})
     `;
 
     return NextResponse.json({

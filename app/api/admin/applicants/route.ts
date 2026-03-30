@@ -10,13 +10,13 @@ async function checkAuth(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     await initDB();
-    
+
     if (!(await checkAuth(req))) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
     }
     const rows = await sql`
-      SELECT id, name, email, phone, position, motivation, portfolio_url, cv_url,
-             social_links, status, created_at
+      SELECT id, name, email, phone, positions, motivation, portfolio_url, cv_url,
+             social_links, status, is_active, notes, created_at
       FROM applicants
       ORDER BY created_at DESC
     `;

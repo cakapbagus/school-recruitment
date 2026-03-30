@@ -4,54 +4,50 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
-const POSITIONS = [
-  // Mentor Teknis
-  "Mentor Frontend",
-  "Mentor Backend",
-  "Mentor Fullstack",
-  "Mentor IoT & Robotika",
-  "Mentor Multimedia & Desain",
-  // Mentor Akademik
-  "Mentor Matematika",
-  "Mentor Pendidikan Agama Islam",
-  "Mentor Bahasa Indonesia",
-  "Mentor Bahasa Inggris",
-  "Mentor IPA",
-  "Mentor Olahraga",
-  // Non-Akademik
-  "Content Creator",
-  "Marketing",
-  "Finance",
-  "Admin Dapodik / TU",
-  "Kesiswaan / BK",
-  "Musyrif",
-  // Support
-  "Penjaga Mart",
-  "Juru Masak",
-  "Helper Masak",
-  "Cleaning Service",
+const POSITION_GROUPS = [
+  {
+    label: "Mentor Teknis",
+    positions: ["Mentor Frontend", "Mentor Backend", "Mentor Fullstack", "Mentor IoT & Robotika", "Mentor Multimedia & Desain"],
+  },
+  {
+    label: "Mentor Akademik",
+    positions: ["Mentor Matematika", "Mentor Pendidikan Agama Islam", "Mentor Bahasa Indonesia", "Mentor Bahasa Inggris", "Mentor IPA", "Mentor Olahraga"],
+  },
+  {
+    label: "Non-Akademik",
+    positions: ["Content Creator", "Marketing", "Finance", "Admin Dapodik / TU", "Kesiswaan / BK", "Musyrif"],
+  },
+  {
+    label: "Support",
+    positions: ["Penjaga Mart", "Juru Masak", "Helper Masak", "Cleaning Service"],
+  },
 ];
+
+const ALL_POSITIONS = POSITION_GROUPS.flatMap((g) => g.positions);
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-async function uploadToUploadcare(file: File): Promise<string> {
-  const pubKey = process.env.NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY;
-  if (!pubKey) throw new Error("Uploadcare public key tidak dikonfigurasi.");
+async function uploadToCloudinary(file: File): Promise<string> {
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+  if (!cloudName || !uploadPreset) throw new Error("Cloudinary tidak dikonfigurasi.");
 
   const formData = new FormData();
-  formData.append("UPLOADCARE_PUB_KEY", pubKey);
-  formData.append("UPLOADCARE_STORE", "1");
   formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
 
-  const res = await fetch("https://upload.uploadcare.com/base/", {
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/raw/upload`, {
     method: "POST",
     body: formData,
   });
 
-  if (!res.ok) throw new Error("Gagal mengupload file. Silakan coba lagi.");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as { error?: { message?: string } }).error?.message || "Gagal mengupload file. Silakan coba lagi.");
+  }
 
   const data = await res.json();
-  return `https://ucarecdn.com/${data.file}/${encodeURIComponent(file.name)}`;
+  return data.secure_url as string;
 }
 
 function RegisterForm() {
@@ -65,10 +61,12 @@ function RegisterForm() {
     name: "",
     email: "",
     phone: "",
-    position: "",
     motivation: "",
     portfolio_url: "",
   });
+
+  const [selectedPositions, setSelectedPositions] = useState<string[]>([]);
+  const [positionError, setPositionError] = useState("");
 
   const [socialLinks, setSocialLinks] = useState({
     instagram: "",
@@ -85,8 +83,8 @@ function RegisterForm() {
 
   useEffect(() => {
     const pos = searchParams.get("position");
-    if (pos && POSITIONS.includes(pos)) {
-      setForm((f) => ({ ...f, position: pos }));
+    if (pos && ALL_POSITIONS.includes(pos)) {
+      setSelectedPositions([pos]);
     }
   }, [searchParams]);
 
@@ -144,33 +142,49 @@ function RegisterForm() {
       ? `${(bytes / 1024).toFixed(1)} KB`
       : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (selectedPositions.length === 0) {
+      setPositionError("Pilih minimal satu posisi yang dilamar.");
+      return;
+    }
     if (!cvFile) {
       setCvError("File CV wajib diupload.");
       return;
     }
 
+    setPositionError("");
     setMessage("");
 
     try {
-      // Step 1: Upload CV ke Uploadcare
-      setStatus("uploading");
-      const cvUrl = await uploadToUploadcare(cvFile);
+      // Step 1: Cek ketersediaan email sebelum upload CV
+      setStatus("submitting");
+      const checkRes = await fetch(`/api/check-email?email=${encodeURIComponent(form.email)}`);
+      const checkData = await checkRes.json();
+      if (!checkRes.ok || !checkData.available) {
+        setStatus("error");
+        setMessage("Email ini sudah pernah mendaftar. Setiap pelamar hanya dapat mendaftar satu kali.");
+        return;
+      }
 
-      // Step 2: Submit form ke API
+      // Step 2: Upload CV ke Uploadcare
+      setStatus("uploading");
+      const cvUrl = await uploadToCloudinary(cvFile);
+
+      // Step 3: Submit form ke API
       setStatus("submitting");
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, cv_url: cvUrl, social_links: socialLinks }),
+        body: JSON.stringify({ ...form, positions: selectedPositions, cv_url: cvUrl, social_links: socialLinks }),
       });
       const data = await res.json();
 
       if (res.ok) {
         setStatus("success");
         setMessage(data.message);
-        setForm({ name: "", email: "", phone: "", position: "", motivation: "", portfolio_url: "" });
+        setForm({ name: "", email: "", phone: "", motivation: "", portfolio_url: "" });
+        setSelectedPositions([]);
         setSocialLinks({ instagram: "", x: "", facebook: "", youtube: "", threads: "", linkedin: "", tiktok: "" });
         setCvFile(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
@@ -357,20 +371,92 @@ function RegisterForm() {
                 <div style={{ gridColumn: "1 / -1" }}>
                   <label style={{ display: "block", fontSize: 14, fontWeight: 600, color: "#374151", marginBottom: 6 }}>
                     Posisi yang Dilamar <span style={{ color: "#EF7E30" }}>*</span>
+                    <span style={{ fontWeight: 400, color: "#9ca3af", marginLeft: 6 }}>
+                      (bisa pilih lebih dari satu)
+                    </span>
                   </label>
-                  <select
-                    className="input-field"
-                    name="position"
-                    value={form.position}
-                    onChange={handleChange}
-                    required
-                    style={{ cursor: "pointer", appearance: "none" }}
+
+                  {selectedPositions.length > 0 && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                      {selectedPositions.map((p) => (
+                        <span
+                          key={p}
+                          style={{
+                            display: "inline-flex", alignItems: "center", gap: 5,
+                            fontSize: 12, fontWeight: 600, color: "#1F58D2",
+                            background: "#eef2ff", border: "1px solid #c7d2fe",
+                            padding: "4px 10px", borderRadius: 6,
+                          }}
+                        >
+                          {p}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPositions((prev) => prev.filter((x) => x !== p))}
+                            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: "#6b7280", display: "flex", alignItems: "center", lineHeight: 1 }}
+                          >
+                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24">
+                              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                            </svg>
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div
+                    style={{
+                      border: `1.5px solid ${positionError ? "#fca5a5" : "#e5e7eb"}`,
+                      borderRadius: 12,
+                      overflow: "hidden",
+                      background: positionError ? "#fff1f2" : "#fff",
+                    }}
                   >
-                    <option value="">-- Pilih Posisi --</option>
-                    {POSITIONS.map((p) => (
-                      <option key={p} value={p}>{p}</option>
+                    {POSITION_GROUPS.map((group, gi) => (
+                      <div key={group.label}>
+                        {gi > 0 && <div style={{ height: 1, background: "#f3f4f6" }} />}
+                        <div style={{ padding: "8px 14px 4px", fontSize: 11, fontWeight: 700, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.8px" }}>
+                          {group.label}
+                        </div>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", padding: "0 6px 8px" }}>
+                          {group.positions.map((pos) => {
+                            const checked = selectedPositions.includes(pos);
+                            return (
+                              <label
+                                key={pos}
+                                style={{
+                                  display: "flex", alignItems: "center", gap: 8,
+                                  padding: "6px 8px", borderRadius: 7, cursor: "pointer",
+                                  background: checked ? "#eef2ff" : "transparent",
+                                  transition: "background 0.1s",
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    setPositionError("");
+                                    setSelectedPositions((prev) =>
+                                      e.target.checked ? [...prev, pos] : prev.filter((x) => x !== pos)
+                                    );
+                                  }}
+                                  style={{ cursor: "pointer", accentColor: "#1F58D2", width: 14, height: 14, flexShrink: 0 }}
+                                />
+                                <span style={{ fontSize: 13, color: checked ? "#1F58D2" : "#374151", fontWeight: checked ? 600 : 400 }}>
+                                  {pos}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
                     ))}
-                  </select>
+                  </div>
+
+                  {positionError && (
+                    <p style={{ margin: "6px 0 0", fontSize: 13, color: "#dc2626", fontWeight: 500 }}>
+                      {positionError}
+                    </p>
+                  )}
                 </div>
 
                 {/* Upload CV PDF */}

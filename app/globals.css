@@ -144,9 +144,41 @@ body {
 .nav-desktop { display: flex !important; }
 .nav-mobile  { display: none !important; }
 
+/* Applicant card left section — desktop default */
+.applicant-card-left { flex: 1 1 200px; }
+
 @media (max-width: 767px) {
   .nav-desktop { display: none !important; }
   .nav-mobile  { display: flex !important; }
+  .admin-filter-extra { display: none !important; }
+
+  /* Applicant card mobile */
+  .applicant-card-motivation,
+  .applicant-card-notes { display: none !important; }
+
+  .applicant-card-positions { margin-bottom: 0 !important; }
+  .applicant-card-left { flex: 0 0 auto; }
+
+
+  .applicant-card-inner {
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  .applicant-card-right {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .applicant-card-links {
+    justify-content: flex-start !important;
+  }
+  .applicant-card-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
 }
 
 @layer components {
