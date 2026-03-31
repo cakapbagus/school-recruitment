@@ -58,6 +58,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [authError, setAuthError] = useState("");
   const [showLoginPw, setShowLoginPw] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
 
   /* Data */
   const [applicants, setApplicants] = useState<Applicant[]>([]);
@@ -81,6 +82,9 @@ export default function AdminPage() {
   /* Confirm status modal */
   const [confirmModal, setConfirmModal] = useState<{ applicant: Applicant; newStatus: Status } | null>(null);
   const [confirmNotes, setConfirmNotes] = useState("");
+
+  /* Logout confirm modal */
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   /* Change password modal */
   const [showChangePw, setShowChangePw] = useState(false);
@@ -138,15 +142,20 @@ export default function AdminPage() {
   const handleLogin = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setAuthError("");
-    const res = await fetch("/api/admin/applicants", {
-      headers: { "x-admin-secret": secret },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setApplicants(data.applicants);
-      setAuthed(true);
-    } else {
-      setAuthError("Password salah.");
+    setAuthLoading(true);
+    try {
+      const res = await fetch("/api/admin/applicants", {
+        headers: { "x-admin-secret": secret },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setApplicants(data.applicants);
+        setAuthed(true);
+      } else {
+        setAuthError("Password salah.");
+      }
+    } finally {
+      setAuthLoading(false);
     }
   };
 
@@ -350,8 +359,20 @@ export default function AdminPage() {
                 {authError}
               </p>
             )}
-            <button type="submit" className="btn-orange" style={{ width: "100%", padding: "13px" }}>
-              Masuk
+            <button
+              type="submit"
+              className="btn-orange"
+              disabled={authLoading}
+              style={{ width: "100%", padding: "13px", opacity: authLoading ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            >
+              {authLoading && (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{ animation: "spin 0.8s linear infinite" }}>
+                  <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.4)" strokeWidth="3" />
+                  <path d="M12 2a10 10 0 0110 10" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+                  <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+                </svg>
+              )}
+              {authLoading ? "Memverifikasi..." : "Masuk"}
             </button>
           </form>
           <div style={{ textAlign: "center", marginTop: 20 }}>
@@ -474,7 +495,7 @@ export default function AdminPage() {
               Refresh
             </button>
             <button
-              onClick={() => { setAuthed(false); setSecret(""); }}
+              onClick={() => setShowLogoutConfirm(true)}
               style={{
                 background: "none",
                 border: "1px solid #fecdd3",
@@ -1223,6 +1244,114 @@ export default function AdminPage() {
                 }}
               >
                 Ya, Ubah Status
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════
+          LOGOUT CONFIRM MODAL
+      ════════════════════════════════════════════════════════ */}
+      {showLogoutConfirm && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 100,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 18,
+              padding: "28px 24px",
+              maxWidth: 360,
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: "50%",
+                background: "#fee2e2",
+                border: "2px solid #fca5a5",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                margin: "0 auto 16px",
+              }}
+            >
+              <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+                <path
+                  d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+                  stroke="#dc2626"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <h3
+              style={{
+                fontSize: 16,
+                fontWeight: 800,
+                color: "#1a1a2e",
+                margin: "0 0 8px",
+                textAlign: "center",
+              }}
+            >
+              Keluar dari Dashboard?
+            </h3>
+            <p
+              style={{
+                color: "#6b7280",
+                fontSize: 13,
+                lineHeight: 1.6,
+                margin: "0 0 20px",
+                textAlign: "center",
+              }}
+            >
+              Sesi admin akan diakhiri dan Anda perlu login kembali.
+            </p>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                style={{
+                  flex: 1,
+                  padding: "11px",
+                  borderRadius: 9,
+                  border: "1.5px solid #e5e7eb",
+                  background: "#fff",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: "#374151",
+                  cursor: "pointer",
+                }}
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => { setShowLogoutConfirm(false); setAuthed(false); setSecret(""); }}
+                style={{
+                  flex: 1,
+                  padding: "11px",
+                  borderRadius: 9,
+                  border: "none",
+                  background: "#dc2626",
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                Ya, Keluar
               </button>
             </div>
           </div>
