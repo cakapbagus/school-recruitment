@@ -298,6 +298,65 @@ const positions = [
       </svg>
     ),
   },
+  // ── Magang / Internship ────────────────────────────────────────
+  {
+    title: "Marketing Internship",
+    type: "Internship",
+    desc: "Kesempatan magang untuk mengembangkan strategi pemasaran digital dan campaign awareness Kodein.",
+    tags: ["Digital Marketing", "Social Media", "SEO", "Analytics"],
+    iconColor: "#EF7E30",
+    iconBg: "#fff7ed",
+    icon: (
+      <svg width="28" height="28" fill="none" viewBox="0 0 24 24">
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" stroke="#EF7E30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points="17 6 23 6 23 12" stroke="#EF7E30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "Content Creator Internship",
+    type: "Internship",
+    desc: "Buat konten edukatif dan engaging untuk media sosial, blog, dan platform digital Kodein.",
+    tags: ["Copywriting", "Video Editing", "Design", "Social Media"],
+    iconColor: "#1F58D2",
+    iconBg: "#eef2ff",
+    icon: (
+      <svg width="28" height="28" fill="none" viewBox="0 0 24 24">
+        <path d="M15 10l4.55-2.27A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14" stroke="#1F58D2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="3" y="8" width="12" height="8" rx="2" stroke="#1F58D2" strokeWidth="2" />
+      </svg>
+    ),
+  },
+  {
+    title: "Social Media Internship",
+    type: "Internship",
+    desc: "Kelola dan kembangkan presence Kodein di berbagai platform media sosial dengan konten kreatif dan konsisten.",
+    tags: ["Social Media", "Community Management", "Analytics", "Engagement"],
+    iconColor: "#EF7E30",
+    iconBg: "#fff7ed",
+    icon: (
+      <svg width="28" height="28" fill="none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="#EF7E30" strokeWidth="2" />
+        <path d="M12 16c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z" stroke="#EF7E30" strokeWidth="2" />
+        <circle cx="18" cy="6" r="1.5" fill="#EF7E30" />
+      </svg>
+    ),
+  },
+  {
+    title: "Business Development Internship",
+    type: "Internship",
+    desc: "Bantu kembangkan kemitraan strategis dan ekspansi bisnis untuk pertumbuhan Kodein ke pasar baru.",
+    tags: ["B2B", "Networking", "Market Research", "Partnerships"],
+    iconColor: "#1F58D2",
+    iconBg: "#eef2ff",
+    icon: (
+      <svg width="28" height="28" fill="none" viewBox="0 0 24 24">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="#1F58D2" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="9" cy="7" r="4" stroke="#1F58D2" strokeWidth="2" />
+        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#1F58D2" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 const benefits = [

@@ -21,6 +21,10 @@ const POSITION_GROUPS = [
     label: "Support",
     positions: ["Penjaga Mart", "Juru Masak", "Helper Masak", "Cleaning Service"],
   },
+  {
+    label: "Magang / Internship",
+    positions: ["Marketing Internship", "Content Creator Internship", "Social Media Internship", "Business Development Internship"],
+  },
 ];
 
 const ALL_POSITIONS = POSITION_GROUPS.flatMap((g) => g.positions);
